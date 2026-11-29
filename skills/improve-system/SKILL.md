@@ -35,10 +35,10 @@ instructions, installed skills, verification results, prior improvement records,
 and focus areas such as communication or context management. A narrow supplied
 transcript is a valid explicit scope. Resolve only a material ambiguity.
 
-For B or C, use explicit user limits. Otherwise propose and proceed with a bounded
-default: the previous 14 days in the user's timezone, at most 20 matching chats,
-and initially up to 10 recent turns per selected chat. State the actual dates,
-selection order, caps, and whether deeper reading was needed. This is a sample,
+For B or C, use explicit user limits and fill each unspecified limit with its
+default. Use the previous 14 days in the user's timezone, at most 20 matching
+chats, and initially up to 10 recent turns per selected chat. State the actual
+dates, selection order, caps, and whether deeper reading was needed. This is a sample,
 not a complete-history claim. Follow [history handling](references/history.md).
 
 Discover tools and source access on this host. Core work needs accessible current

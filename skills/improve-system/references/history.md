@@ -11,9 +11,11 @@ not a requirement to install a connector or search all local session data.
    is not a selected scope. For B, identify the project. For projectless A, this
    chat alone is sufficient.
 2. Translate date limits in the user's timezone and disclose inclusive/exclusive
-   boundaries. Without a limit, use the previous 14 days, at most 20 matching chats,
-   initially up to 10 recent turns each, ordered by most recent activity. Counts
-   are ceilings, not a reason to read irrelevant data. State selected dates/counts.
+   boundaries. Apply defaults to each unspecified limit: the previous 14 days,
+   at most 20 matching chats, and initially up to 10 recent turns each. A custom
+   date range leaves the default chat and initial-turn limits in effect unless
+   the user also specifies those limits. Order the sample by most recent activity
+   and state selected dates and counts.
 3. Use metadata to identify candidates. Disclose when the host cannot filter by
    project/date, paginates incompletely, or lacks timestamps. Do not claim a bounded
    listing covers unseen pages. Treat titles/summaries as selection hints only.

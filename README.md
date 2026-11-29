@@ -22,7 +22,7 @@ If scope is missing, the skill asks you to choose:
 - **B — Recent chats related to the active project.** Requires an identified project.
 - **C — Recent accessible chats across projects.** Separates project conventions from general working agreements.
 
-An explicit scope is honored without asking again. Proposed default for “recent”: the last 14 days, up to 20 relevant accessible chats, initially up to 10 recent turns per chat. The review reports the actual selection, truncation, pagination and gaps; these caps never establish exhaustive coverage. Explicit user limits control.
+An explicit scope is honored without asking again. Each unspecified limit keeps its default for “recent” coverage. The defaults are the last 14 days, up to 20 relevant accessible chats, and initially up to 10 recent turns per chat. The review reports the actual selection, truncation, pagination, and gaps.
 
 ## What happens
 
