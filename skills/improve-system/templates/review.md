@@ -1,7 +1,8 @@
 # Improvement review — <review-id>
 
-Scope: <A/B/C or narrower selection; identified project if needed>
-Window and selection: <dates/timezone, order, chat/turn caps, actual coverage>
+Scope: <selected chats/projects and sampling or enumeration mode>
+Window and selection: <dates/timezone, order, user caps, retrieval batch sizes>
+Actual coverage: <unique IDs listed, body reads, turn ranges, pagination status>
 Access limitations: <missing tools/sources, unread pages/turns, smallest fallback>
 
 ## Sources inspected
@@ -22,7 +23,8 @@ alternative tool/environment causes, conflicts, and successful practices to pres
 - **problem:** <concrete friction and confidence>
 - **evidence:** <inspected S1 turn/line; alternative explanations/counterexamples>
 - **behavior:** <smallest useful intervention and expected benefit>
-- **targets:** <exact resolved path(s), existing/new, reviewed hash or missing sentinel>
+- **targets:** <exact resolved paths, existing/new, reviewed hash or missing sentinel, identity>
+- **review digest:** <optional preflight fingerprint shown with the exact proposal version>
 - **scope:** <project-local/global and justification; existing owner inspected>
 - **change:** <reviewable diff for every existing file or complete new contents>
 - **tradeoffs:** <dependencies, conflicting guidance, effort, material limitations>

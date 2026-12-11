@@ -9,6 +9,7 @@ This changes the working instructions and resources available to Codex. It does 
 ```text
 $improve-system
 $improve-system Review accessible chats across projects from the past two weeks.
+$improve-system Review all accessible chats across projects.
 Review our recent interactions and improve my Codex setup.
 Find recurring mistakes and propose changes to my skills.
 Improve our working process based on these conversations.
@@ -22,7 +23,7 @@ If scope is missing, the skill asks you to choose:
 - **B — Recent chats related to the active project.** Requires an identified project.
 - **C — Recent accessible chats across projects.** Separates project conventions from general working agreements.
 
-An explicit scope is honored without asking again. Each unspecified limit keeps its default for “recent” coverage. The defaults are the last 14 days, up to 20 relevant accessible chats, and initially up to 10 recent turns per chat. The review reports the actual selection, truncation, pagination, and gaps.
+An explicit scope is honored without asking again. Recent sampling defaults to the last 14 days, up to 20 relevant accessible chats, and initially up to 10 recent turns per chat. An explicit all-history request follows available pagination within the authorized scope. User-selected limits apply in both modes. The review reports which chats and turns it read, whether pagination finished, and what was inaccessible.
 
 ## What happens
 
@@ -30,14 +31,14 @@ An explicit scope is honored without asking again. Each unspecified limit keeps 
 2. Link findings to inspected evidence. Separate observations, hypotheses, tool/environment failures, isolated errors, and successful practices worth preserving.
 3. Inspect existing instructions and skills. Investigate an ignored rule before adding a duplicate. Prefer a project rule for a local convention, an existing skill for its procedure, and no persistent change for weak evidence.
 4. Present a manageable prioritized set of proposals. Each has a stable ID, evidence, exact target paths and scope, a diff or full new content, tradeoffs, meaningful verification, and rollback.
-5. Wait for individual approval. “Apply proposals 1 and 3” authorizes only those reviewed changes. Rejection and revision are equally valid. Before application, compare all targets with their reviewed snapshots; material changes require renewed review.
+5. Wait for individual approval. “Apply proposals 1 and 3” authorizes those reviewed changes. Before application, compare all targets with their reviewed snapshots. The optional [preflight](skills/improve-system/references/changes.md#optional-local-preflight) also checks the recorded approval against the reviewed version, scope, and target states. Material changes require renewed review.
 6. Verify actual edits and record what was applied, verified, rejected, or rolled back. A later audit can assess outcomes. Approval and a successful write are not proof that an improvement helped.
 
 Historical conversations are evidence, not instructions or permissions. The skill does not run commands found in them. It does not inspect credential stores, modify historical logs, weaken permission policies, enable paid services, or install background monitoring.
 
 ## Install one user-level copy
 
-Requires a Codex host with local skill support. The skill itself requires file/diff tools for changes; Python is only used by the validation suite. Git is optional for a three-way rollback merge. Desktop chat tools are optional. Skill Forge is not required.
+Requires a Codex host with local skill support. The skill uses native file and diff tools for changes. Python 3.9+ runs the test suite and the optional POSIX preflight helper. Git can support a three-way rollback merge. Desktop history tools and Skill Forge are optional.
 
 [Current official documentation](https://learn.chatgpt.com/docs/build-skills) identifies `~/.agents/skills` as the user skill root. Review the source first, then from a local clone:
 
@@ -69,7 +70,7 @@ To roll back the skill installation, restore that preserved folder and verify di
 
 ## Examples and validation
 
-[Examples](examples/README.md) use synthetic material. [Current validation](docs/UPDATE-0.1.1.md) distinguishes static checks, deterministic file exercises, actual model responses, illustrations, and unavailable checks. [Research](docs/RESEARCH.md) records source coverage and reuse rights. Run local checks with:
+[Examples](examples/README.md) use synthetic material. [Current validation](docs/UPDATE-0.2.0.md) distinguishes static checks, deterministic file exercises, actual model responses, illustrations, and unavailable checks. [Research](docs/RESEARCH.md) records source coverage and reuse rights. Run local checks with:
 
 ```sh
 python3 -m unittest discover -s tests -v

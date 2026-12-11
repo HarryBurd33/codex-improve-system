@@ -3,7 +3,7 @@ name: improve-system
 description: Audit selected Codex interactions and working context for recurring friction, then propose evidence-backed changes to instructions, skills, or reusable workflows. Use for $improve-system or clear requests to review and improve how Codex assists the user. Do not activate for an ordinary correction, bug report, incidental self-improvement mention, or conceptual question.
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.2.0"
 ---
 
 # Improve system
@@ -35,11 +35,14 @@ instructions, installed skills, verification results, prior improvement records,
 and focus areas such as communication or context management. A narrow supplied
 transcript is a valid explicit scope. Resolve only a material ambiguity.
 
-For B or C, use explicit user limits and fill each unspecified limit with its
-default. Use the previous 14 days in the user's timezone, at most 20 matching
-chats, and initially up to 10 recent turns per selected chat. State the actual
-dates, selection order, caps, and whether deeper reading was needed. This is a sample,
-not a complete-history claim. Follow [history handling](references/history.md).
+For a recent B or C sample, use the previous 14 days in the user's timezone, at
+most 20 matching chats, and initially up to 10 recent turns per selected chat,
+unless the user sets a different limit. An explicit request for all chats or a
+comprehensive history audit selects enumeration within that scope. Treat page
+and turn sizes as retrieval batches and continue through authorized pages.
+Honor explicit dates, projects, and other user caps in either mode. Report
+retrieved bodies, inspected turns, truncation, skipped sources, and where
+pagination ended. Follow [history handling](references/history.md).
 
 Discover tools and source access on this host. Core work needs accessible current
 material and selected file reads; file changes need edit/verification tools.
@@ -92,6 +95,15 @@ benefit, confidence, and effort. A user-specified limit controls.
 Consult only applicable minimal private decision records within the selected
 scope to avoid duplicate/rejected proposals; do not use them to import historical
 evidence outside the selected window or projects. Preserve successful practices.
+
+An optional `project-improvement-agent` handoff can identify project-local friction
+and the likely owner. Carry forward its source pointers, coverage limits, intended
+outcome, and verification notes. Inspect the underlying sources needed to support
+findings and verify the current project instructions and exact targets. The handoff
+carries evidence. Current scope and approval still govern this review. Preserve
+existing human holds and unread or truncated source boundaries. Record the
+project-specific proposal IDs and disposition needed for any authorized return
+handoff. Keep private cross-project evidence within this audit.
 Follow [change records and safe edits](references/changes.md).
 
 ## 3. Present the review and wait for decisions
@@ -131,9 +143,13 @@ revised change is approved. Apply this same boundary to the skill's own files.
 
 Before writing, resolve the approval to proposal IDs and exact reviewed versions.
 Follow [the application protocol](references/changes.md): preserve private before
-snapshots, recheck every target against its reviewed state, and detect intervening
-edits, symlinks, or changed file identities. A missing target is a distinct state,
-not an empty file. Never overwrite unrelated changes or another same-name skill.
+snapshots and recheck every target for intervening edits, symlinks, or changed file
+identities. Keep absence distinct from a zero-byte file. The optional read-only
+[preflight](references/changes.md#optional-local-preflight) can capture targets,
+bind the reviewed proposal to the recorded decision, and check for drift.
+Use native file tools when the helper is unavailable. Always confirm current
+authorization and recheck immediately before writing. Never overwrite unrelated
+changes or another same-name skill.
 
 If a target changed, stop application for the affected proposal and reconcile
 against the current file. Show a revised diff and obtain renewed approval when

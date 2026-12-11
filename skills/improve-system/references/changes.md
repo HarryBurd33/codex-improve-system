@@ -51,6 +51,46 @@ Resolve partial selections unambiguously. Rejections and revisions are separate
 decisions; a changed revision starts proposed. Saved/historical approvals do not
 authorize new changes. Self-edits use the same process.
 
+## Optional local preflight
+
+[The helper](../scripts/preflight.py) runs with Python 3.9+ on POSIX hosts with
+directory-descriptor and no-follow support. It reads one selected private record
+and its exact targets. Supply absolute paths without symlink components. Use native review and recheck tools elsewhere. Older
+records without reviewed identities remain usable in the manual procedure.
+Never fill missing identity fields after approval and call them reviewed.
+
+1. Before proposing the change, run `snapshot` for each exact resolved target.
+   Use paths with no symlink components and an existing parent directory. Merge
+   the output into each target's `reviewed` object and keep any private snapshot
+   and encoding fields. A regular file records SHA-256, device/inode identity,
+   mode, and change time. An absent leaf records the missing sentinel. Both
+   record the parent identity.
+2. Run `review` before displaying that proposal. Show the resulting
+   `review_digest` with the exact diff, IDs/version, scope and targets. Retain the
+   digest from that review separately from the editable record. This fingerprint
+   covers the selection scope, proposal scope/content, targets and their reviewed
+   states, and the intended verification and rollback method.
+3. After the current user approves that exact proposal, append an `approved`
+   event for its version with a source pointing to the decision and the shown
+   `review_digest`. Run `check` using the digest from the actual review. Supply the
+   record and targets only when currently authorized to read them. A new version
+   needs a new review and decision.
+
+```sh
+python3 scripts/preflight.py snapshot /resolved/project/AGENTS.md
+python3 scripts/preflight.py review /private/review.json --review-id REVIEW --proposal-id P-001 --version 1
+python3 scripts/preflight.py check /private/review.json --review-id REVIEW --proposal-id P-001 --version 1 --review-digest REVIEWED_DIGEST
+```
+
+Run these examples from the installed skill directory with your selected paths
+and IDs. Success emits JSON with `review_ready` or `matched`. Invalid, stale, or
+unreadable inputs block with a nonzero exit. The record and its digest can both
+be written by whoever maintains the record, so separately verify the current
+user's actual decision and authority. A match is an observation at check time
+and carries no write permission. Recheck live state before editing and use a host
+conditional write when available. The helper performs no target writes, snapshot
+storage, permission changes, or rollback.
+
 ## Apply protocol
 
 1. Confirm current authority, approved IDs/versions, allowed paths, and meaningful
@@ -58,7 +98,8 @@ authorize new changes. Self-edits use the same process.
    the rollback limitation before relying on them.
 2. Re-read **all** targets of each approved proposal and compare exact existence,
    bytes/hash, type, and resolved identity with the reviewed state before writing
-   any of that proposal. Verify any shared targets across proposals are compatible.
+   any of that proposal. You can use the local preflight or native tools for this
+   initial comparison. Verify any shared targets across proposals are compatible.
 3. If anything changed, preserve current content and do not blindly apply the old
    patch. Show a reconciled diff against current state. Obtain renewed approval
    for material changes to content, effect, scope, or conflict resolution. A harmless
