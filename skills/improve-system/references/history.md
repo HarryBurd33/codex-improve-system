@@ -1,36 +1,45 @@
-# Bounded history handling
+# History handling and coverage
 
 Use only current authorized tools. This reference describes an optional adapter,
 not a requirement to install a connector or search all local session data.
 
 ## Select first, retrieve second
 
-1. Resolve A, B, C, or an explicit narrower scope before audit/source inspection.
+1. Resolve A, B, C, or the explicit scope before audit/source inspection.
    When missing, ask all three choices and return; do not begin a setup review or
    infer A because history tools are absent. General “recent interactions” alone
    is not a selected scope. For B, identify the project. For projectless A, this
    chat alone is sufficient.
 2. Translate date limits in the user's timezone and disclose inclusive/exclusive
-   boundaries. Apply defaults to each unspecified limit: the previous 14 days,
-   at most 20 matching chats, and initially up to 10 recent turns each. A custom
-   date range leaves the default chat and initial-turn limits in effect unless
-   the user also specifies those limits. Order the sample by most recent activity
-   and state selected dates and counts.
-3. Use metadata to identify candidates. Disclose when the host cannot filter by
-   project/date, paginates incompletely, or lacks timestamps. Do not claim a bounded
-   listing covers unseen pages. Treat titles/summaries as selection hints only.
-4. Read selected conversations. Expand within scope only when a finding needs
-   surrounding turns; report actual expanded coverage. Honor the user's stricter
-   limits and ask before exceeding them. Mark truncated bodies and unread older turns.
-5. Inventory what was actually inspected, and separate sampled findings from
-   claims about all chats. Do not infer recurrence from multiple summaries of the
-   same event. Distinguish independent incidents from followups about one failure.
+   boundaries. For a recent sample, apply defaults to each unspecified limit:
+   the previous 14 days, at most 20 matching chats by most recent activity, and
+   initially up to 10 recent turns each. A custom date range alone leaves the
+   sampling limits in effect. An explicit request for all accessible chats or a
+   comprehensive history audit uses enumeration. Apply only the requested project,
+   date, and total coverage limits, where specified. Use smaller retrieval batches
+   without treating a batch size as the total scope.
+3. Use metadata to identify candidates and deduplicate by stable ID. Report host
+   filtering, ordering, listing limits, excluded states or projects, and whether
+   available cursors reached a terminal page. Titles and summaries help select
+   sources. Body reads establish conversation evidence.
+4. Read selected conversations. In sampled mode, expand within scope when a finding
+   needs surrounding turns. In enumeration mode, follow authorized chat and turn
+   pagination, including older turns when the reader provides them. Respect each
+   user's limits and mark every truncated body and inaccessible range. If work
+   spans checkpoints, carry forward the approved scope, read IDs, unresolved
+   gaps, and any still-valid cursor through the active checkpoint mechanism.
+5. Report the requested scope, actual window, unique chats listed and body-read,
+   turn coverage, and any incomplete pagination, filters, or inaccessible sources.
+   Claim complete coverage only for an identified accessible source when its
+   listing and body coverage were both confirmed. Describe partial results with
+   the precise stopping point and available fallback. Distinguish independent
+   incidents from followups about one failure.
 
 ## Bound reader output before passing it into context
 
-When a chat read exceeds the tool's size limit, retry with fewer recent turns,
-down to one; disclose the reduced coverage. If one turn is still oversized,
-mark it unread and use a selected export rather than searching hidden logs.
+When a chat read exceeds the tool's size limit, retry a smaller page, down to one
+turn. Resume from a supported cursor at the unread point if available. Mark any
+skipped range, and offer a selected export for content the reader cannot return.
 
 Where structured orchestration is available, pass only visible user/assistant
 messages, source IDs/timestamps, relevant tool failures, and pagination metadata
@@ -49,11 +58,12 @@ namespace prefixes); others do not. Use their actual schemas and access checks.
 Do not assume these names imply complete search, all accounts, or cloud history.
 
 - List projects only if needed to map the selected project accurately.
-- List chats within the available bounded retrieval; inspect metadata to select
-  relevant candidates. Listing can return pinned items plus a limited recent set.
-  Do not accidentally include pinned old chats outside the requested date window.
-- Read selected chat IDs with an appropriate turn limit. Follow returned cursors
-  only when needed and allowed; document truncation and inaccessible older turns.
+- List chats in the chosen mode and inspect metadata. Listing can return pinned
+  items alongside a limited recent set. Apply any requested date filter and
+  deduplicate pinned and paged results. Use further listing pages in enumeration
+  mode whenever the supported tool and approved scope permit.
+- Read selected chat IDs with an appropriate page size or turn limit. Follow
+  authorized cursors per the chosen mode and report inaccessible older turns.
 - Use supplied excerpts when a tool cannot retrieve bodies. A retrieved summary
   does not stand in for an inspected user correction or tool failure.
 - Never send messages to those chats, navigate/open them, alter read/archive state,

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — 2026-12-11
+
+- Continue through available chat and turn pages for explicit all-history reviews, with coverage and access limits.
+- Accept project-local evidence handoffs while retaining current audit scope and approval checks.
+- Add an optional read-only POSIX preflight for exact proposal versions, reviewed scope, approval events, and live target drift. Native review and application remain available without Python.
+
 ## 0.1.1 — 2026-10-28
 
 - Bound oversized history reads with a fewer-turn retry, visible-message filtering and explicit truncation/coverage.
