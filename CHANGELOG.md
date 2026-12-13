@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1 — 2026-12-13
+
+- Recheck the private decision record after hashing targets. Refuse a changed
+  record, a shared hard link and a partly applied or rolled-back target.
+- Limit record size and nesting and reject nonfinite numbers. Keep the existing
+  fingerprint format and support earlier pending records.
+- Add temporary-file tests for these cases, including a decision replaced during
+  inspection. The checks are observations. Revalidate at the actual write.
+
 ## 0.2.0 — 2026-12-11
 
 - Continue through available chat and turn pages for explicit all-history reviews, with coverage and access limits.
