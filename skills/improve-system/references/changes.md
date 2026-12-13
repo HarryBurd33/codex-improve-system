@@ -59,6 +59,12 @@ and its exact targets. Supply absolute paths without symlink components. Use nat
 records without reviewed identities remain usable in the manual procedure.
 Never fill missing identity fields after approval and call them reviewed.
 
+Use a single-link regular file for each existing target and the review record.
+If a file has multiple hard links, identify which names must share edits before
+choosing how to proceed. Do not break links automatically. Keep the UTF-8 JSON
+record within 16 MiB and 128 nested containers, using only finite numbers.
+Keep large snapshots in private files and reference them from the record.
+
 1. Before proposing the change, run `snapshot` for each exact resolved target.
    Use paths with no symlink components and an existing parent directory. Merge
    the output into each target's `reviewed` object and keep any private snapshot
@@ -75,6 +81,13 @@ Never fill missing identity fields after approval and call them reviewed.
    `review_digest`. Run `check` using the digest from the actual review. Supply the
    record and targets only when currently authorized to read them. A new version
    needs a new review and decision.
+
+The check reads the record again after checking all targets. A change in its
+contents, file identity or parent invalidates the observation. If a target has
+application or rollback evidence, reconcile the actual outcomes before retrying.
+For a pending target, leave `applied` null, `application_status` set to
+`not_applied`, and `rollback_status` set to `not_requested`. Older records may
+omit these fields. Retain evidence from partially completed attempts.
 
 ```sh
 python3 scripts/preflight.py snapshot /resolved/project/AGENTS.md

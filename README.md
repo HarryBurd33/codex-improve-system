@@ -70,7 +70,9 @@ To roll back the skill installation, restore that preserved folder and verify di
 
 ## Examples and validation
 
-[Examples](examples/README.md) use synthetic material. [Current validation](docs/UPDATE-0.2.0.md) distinguishes static checks, deterministic file exercises, actual model responses, illustrations, and unavailable checks. [Research](docs/RESEARCH.md) records source coverage and reuse rights. Run local checks with:
+[Examples](examples/README.md) use synthetic material. [Earlier validation](docs/UPDATE-0.2.0.md) distinguishes static checks, deterministic file exercises, actual model responses, illustrations, and unavailable checks. [Research](docs/RESEARCH.md) records source coverage and reuse rights.
+
+Version 0.2.1 checks for hard links, partly applied targets and a changed decision during file inspection. The [preflight procedure](skills/improve-system/references/changes.md#optional-local-preflight) describes the record limits and recovery steps. The tests use temporary files and simulated decisions. They cannot verify a real user's permission or guarantee that a file stays unchanged after inspection. Run local checks with the following command.
 
 ```sh
 python3 -m unittest discover -s tests -v

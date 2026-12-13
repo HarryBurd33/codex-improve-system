@@ -3,7 +3,7 @@ name: improve-system
 description: Audit selected Codex interactions and working context for recurring friction, then propose evidence-backed changes to instructions, skills, or reusable workflows. Use for $improve-system or clear requests to review and improve how Codex assists the user. Do not activate for an ordinary correction, bug report, incidental self-improvement mention, or conceptual question.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # Improve system
@@ -143,8 +143,10 @@ revised change is approved. Apply this same boundary to the skill's own files.
 
 Before writing, resolve the approval to proposal IDs and exact reviewed versions.
 Follow [the application protocol](references/changes.md): preserve private before
-snapshots and recheck every target for intervening edits, symlinks, or changed file
-identities. Keep absence distinct from a zero-byte file. The optional read-only
+snapshots and recheck every target for intervening edits, symlinks, hard links, or
+changed file identities. Resolve shared ownership before an edit. Reconcile
+partly applied changes before continuing. Keep absence distinct from a zero-byte file.
+The optional read-only
 [preflight](references/changes.md#optional-local-preflight) can capture targets,
 bind the reviewed proposal to the recorded decision, and check for drift.
 Use native file tools when the helper is unavailable. Always confirm current

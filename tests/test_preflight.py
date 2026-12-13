@@ -8,6 +8,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
+import importlib.util
+import io
+from contextlib import redirect_stdout, redirect_stderr
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / 'skills' / 'improve-system'
@@ -213,6 +217,76 @@ class PreflightTests(unittest.TestCase):
                 result = self.run_cli('snapshot', path)
                 self.assertEqual(result.returncode, 1)
                 self.assertIn('exact absolute path', result.stderr)
+
+    def test_preexisting_hard_link_is_not_independently_editable(self):
+        alias = self.root / 'other-owner.md'
+        os.link(self.target, alias)
+        for name in (alias, self.target):
+            result = self.run_cli('snapshot', name)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn('multiple links', result.stderr)
+            self.assertEqual(result.stdout, '')
+        self.assertEqual(alias.read_bytes(), b'')
+
+    def test_hard_link_record_is_blocked(self):
+        self.approve()
+        os.link(self.record_file, self.root / 'another-review.json')
+        self.check('multiple links')
+
+    def test_mixed_application_state_cannot_reuse_pending_approval(self):
+        self.approve()
+        for key, value in (('application_status', 'applied'), ('applied', {'exists': True}),
+                           ('rollback_status', 'rolled_back')):
+            with self.subTest(key=key):
+                target = self.proposal['targets'][0]
+                target[key] = value
+                self.save()
+                self.check('not pending')
+                del target[key]
+
+    def test_template_pending_fields_keep_the_same_digest(self):
+        self.approve()
+        self.proposal['targets'][0].update(applied=None, application_status='not_applied',
+                                           rollback_status='not_requested')
+        self.save()
+        self.assertEqual(self.check()['status'], 'matched')
+
+    def test_replaced_record_during_target_checks_is_detected(self):
+        self.approve()
+        spec = importlib.util.spec_from_file_location('preflight_fixture', SCRIPT)
+        helper = importlib.util.module_from_spec(spec)
+        with mock.patch.object(sys, 'dont_write_bytecode', True):
+            spec.loader.exec_module(helper)
+        inspect = helper.inspect_targets
+
+        def replace_record(targets):
+            result = inspect(targets)
+            self.proposal['events'].append({'state': 'rejected', 'version': 1})
+            next_record = self.root / 'replacement.json'
+            next_record.write_text(json.dumps(self.record), encoding='utf-8')
+            next_record.replace(self.record_file)
+            return result
+
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(helper, 'inspect_targets', replace_record), redirect_stdout(out), redirect_stderr(err):
+            result = helper.main(['check', str(self.record_file), *self.selection, '--review-digest', self.digest])
+        self.assertEqual(result, 1)
+        self.assertEqual(out.getvalue(), '')
+        self.assertIn('record changed', err.getvalue())
+
+    def test_nonfinite_decision_record_and_excessive_nesting_fail_cleanly(self):
+        self.approve()
+        for value in ('NaN', '1e9999', '[' * 2000 + ']' * 2000):
+            with self.subTest(value=value[:8]):
+                self.record_file.write_text('{"extra":' + value + ',' + json.dumps(self.record)[1:])
+                result = self.check('blocked')
+                self.assertEqual(result['status'], 'blocked')
+
+    def test_oversized_private_record_is_blocked_before_decoding(self):
+        self.approve()
+        with self.record_file.open('ab') as stream:
+            stream.truncate(16 * 1024 * 1024 + 1)
+        self.check('16 MiB')
 
 
 if __name__ == '__main__':

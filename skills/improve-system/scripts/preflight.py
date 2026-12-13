@@ -4,6 +4,7 @@ import argparse
 from contextlib import contextmanager
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -59,6 +60,7 @@ def identity(info):
 
 def file_state(info):
     require(stat.S_ISREG(info.st_mode), 'target is not a regular file')
+    require(info.st_nlink == 1, 'file has multiple links or no stable directory entry')
     return {
         'identity': identity(info),
         'mode': stat.S_IMODE(info.st_mode),
@@ -218,13 +220,45 @@ def review_payload(record, proposal):
     }
 
 
-def load_proposal(record_path, review_id, proposal_id, version):
+def finite_number(value):
+    number = float(value)
+    require(math.isfinite(number), 'nonfinite JSON number')
+    return number
+
+
+def check_depth(value, depth=0):
+    # The JSON decoder's own recursion limit varies across Python versions.
+    if isinstance(value, (dict, list)):
+        require(depth < 128, 'review record exceeds 128 nested containers')
+        for child in value.values() if isinstance(value, dict) else value:
+            check_depth(child, depth + 1)
+
+
+def read_record(record_path):
+    """Bound the read and bind the document to this directory entry."""
     path = canonical_path(record_path)
     with target_parent(path) as fd:
+        parent = identity(os.fstat(fd))
         info = stat_target(fd, path.name)
         require(info is not None, 'review record is missing')
-        with regular_file(fd, path.name, file_state(info)) as file:
-            record = json.loads(file.read().decode('utf-8'), object_pairs_hook=unique_object)
+        state = file_state(info)
+        limit = 16 * 1024 * 1024
+        require(info.st_size <= limit, 'review record exceeds 16 MiB')
+        with regular_file(fd, path.name, state) as file:
+            raw = file.read(limit + 1)
+            require(len(raw) == info.st_size, 'review record changed during read')
+    with target_parent(path) as fd:
+        current = stat_target(fd, path.name)
+        require(identity(os.fstat(fd)) == parent and current is not None and file_state(current) == state,
+                'review record changed during read')
+    return raw, (parent, state, hashlib.sha256(raw).hexdigest())
+
+
+def load_proposal(record_path, review_id, proposal_id, version):
+    raw, observed = read_record(record_path)
+    record = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_object,
+                        parse_constant=finite_number, parse_float=finite_number)
+    check_depth(record)
     require(
         isinstance(record, dict) and number(record.get('schema_version'))
         and record['schema_version'] == 1,
@@ -247,7 +281,7 @@ def load_proposal(record_path, review_id, proposal_id, version):
     current_version = proposal.get('version')
     require(positive_version(current_version) and current_version == version,
             'current proposal version mismatch')
-    return record, proposal
+    return record, proposal, observed
 
 
 def require_recorded_approval(proposal, digest):
@@ -271,6 +305,11 @@ def require_recorded_approval(proposal, digest):
         else:
             raise CheckError('current version must be proposed then approved once and remain pending')
     require(phase == 'approved', 'no pending approval event for the selected version')
+    for target in proposal['targets']:
+        require(target.get('applied') is None
+                and target.get('application_status', 'not_applied') == 'not_applied'
+                and target.get('rollback_status', 'not_requested') == 'not_requested',
+                'target is not pending, reconcile application and rollback evidence')
 
 
 def inspect_targets(targets):
@@ -312,7 +351,7 @@ def main(argv=None):
             print(encode(snapshot(args.path)))
             return 0
 
-        record, proposal = load_proposal(args.record, args.review_id, args.proposal_id, args.version)
+        record, proposal, observed = load_proposal(args.record, args.review_id, args.proposal_id, args.version)
         payload = review_payload(record, proposal)
         digest = hashlib.sha256(encode(payload).encode('ascii')).hexdigest()
         if args.command == 'check':
@@ -325,6 +364,9 @@ def main(argv=None):
             print(encode({'status': 'blocked', 'errors': errors}), file=sys.stderr)
             return 1
 
+        # A large target may have taken time to hash. A newer decision wins.
+        require(read_record(args.record)[1] == observed, 'review record changed during target checks')
+
         print(encode({
             'status': 'matched' if args.command == 'check' else 'review_ready',
             'review_id': args.review_id,
@@ -334,7 +376,7 @@ def main(argv=None):
             'targets_checked': len(proposal['targets']),
         }))
         return 0
-    except (OSError, ValueError) as problem:
+    except (OSError, ValueError, RecursionError) as problem:
         print(json.dumps({'status': 'blocked', 'error': str(problem)}), file=sys.stderr)
         return 1
 
